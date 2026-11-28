@@ -46,3 +46,8 @@ gjerësia e torsos që fillon në `t`.
 **v2:** Simulated Annealing mbi gjithë permutacionin (swap i dy vertekseve afër njëri-tjetrit), me zgjidhje
 fillestare min-degree. Rezultat: easy 652927 -> 652931, medium nuk përmirësohet (vetëm ~45 iteracione në 60 s,
 sepse çdo vlerësim me `set` është i ngadaltë). Përfundim: duhet vlerësim shumë më i shpejtë.
+
+**v3:** grafi si bitset (një `int` për vertex) -> vlerësimi është shumë më i shpejtë (hard.gr: ~11 s -> ~0.6 s),
+dhe rinisje të rastësishme të min-degree (zhurmë në tie-break), mbahet më e mira. Shtohet `hard.gr`.
+HV: easy 652927, medium 363144 (+6%), hard 129602. Eksperimentuam edhe me min-fill: përmirësim i vogël
+(medium 350758) dhe shumë i ngadaltë (~36 s), ndaj e refuzuam.
