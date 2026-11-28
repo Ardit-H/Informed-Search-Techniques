@@ -1,4 +1,4 @@
-"""Torso Decompositions (SpOC-3) - v1: baseline me eliminim 'min-degree'.
+"""Torso Decompositions (SpOC-3) - v2: min-degree + Simulated Annealing mbi gjithë permutacionin.
 
 Vektori i vendimit: permutacion p[0..n-1] + pragu t. Torso = n-t vertekset e fundit.
 Gjerësia e torsos = outdegree maksimal i vertekseve të torsos në grafin e mbushur
@@ -7,11 +7,16 @@ Gjerësia e torsos = outdegree maksimal i vertekseve të torsos në grafin e mbu
 Për një permutacion, gjerësia për prag t është  w(t) = max(outdeg[t..n-1]).
 Cilësia e permutacionit = hypervolume me pikë reference (n, 501):
     HV = sum_t (501 - w(t))
-Baseline: eliminim lakmitar 'min-degree' (zgjidhet gjithmonë vertexi me shkallën më të vogël).
-Përdorimi:  python torso_sa.py <easy|medium> 
+Zgjidhja fillestare: eliminim lakmitar 'min-degree'. Pastaj Simulated Annealing: move = ndërrimi i
+dy vertekseve në pozicione afër njëra-tjetrës (dritare +-30); objektivi = HV (maksimizohet).
+Nga permutacioni më i mirë zgjedhim 20 pika jo-të-dominuara (t, w[t]).
+Përdorimi:  python torso_sa.py <easy|medium> [sekonda]
 """
 import json
+import math
+import random
 import sys
+import time
 
 REF_W = 501
 
@@ -76,25 +81,63 @@ def min_degree_order(adj):
     return order
 
 
-def pareto_points(w):
-    """Pikat jo-të-dominuara (t, w[t]): për çdo vlerë të w mbahet t më i vogli."""
-    return [(t, w[t]) for t in range(len(w)) if t == 0 or w[t] < w[t - 1]]
+def pareto_points(w, k=20):
+    """Pikat jo-të-dominuara (t, w[t]); nëse janë më shumë se k, heqim pikën që e ul më pak
+    sipërfaqen e dominuar derisa mbeten k."""
+    n = len(w)
+    pts = [(t, w[t]) for t in range(n) if t == 0 or w[t] < w[t - 1]]
+
+    def area(ps):
+        return sum((nxt[0] - t) * (REF_W - min(x, REF_W))
+                   for (t, x), nxt in zip(ps, ps[1:] + [(n, 0)]))
+
+    while len(pts) > k:
+        i = max(range(len(pts)), key=lambda j: area(pts[:j] + pts[j + 1:]))
+        pts.pop(i)
+    return pts
 
 
-def run(name):
+def anneal(adj, seconds, seed=0, window=30):
+    rnd = random.Random(seed)
+    n = len(adj)
+    perm = min_degree_order(adj)
+    cur = hypervolume_of(widths(outdegrees(adj, perm)))
+    best, best_perm = cur, perm[:]
+    print(f"  min-degree HV={cur}")
+    T0 = max(1.0, n * 0.05)
+    start = time.time()
+    it = 0
+    while time.time() - start < seconds:
+        T = T0 * (1 - (time.time() - start) / seconds) + 1e-3
+        i = rnd.randrange(n)
+        j = min(n - 1, max(0, i + rnd.randint(-window, window)))
+        if i == j:
+            continue
+        perm[i], perm[j] = perm[j], perm[i]
+        new = hypervolume_of(widths(outdegrees(adj, perm)))
+        if new >= cur or rnd.random() < math.exp((new - cur) / T):
+            cur = new
+            if cur > best:
+                best, best_perm = cur, perm[:]
+        else:
+            perm[i], perm[j] = perm[j], perm[i]
+        it += 1
+    print(f"  SA: {it} iteracione, HV={best}")
+    return best_perm
+
+
+def run(name, seconds):
     n, adj = load_graph(f"data/{name}.gr")
     print(f"{name}: n={n}")
-    perm = min_degree_order(adj)
+    perm = anneal(adj, seconds)
     w = widths(outdegrees(adj, perm))
-    print(f"  min-degree HV={hypervolume_of(w)}, gjerësia në t=0: {w[0]}")
     pts = pareto_points(w)
-    print(f"  {len(pts)} pika jo-të-dominuara, e para: {pts[0]}, e fundit: {pts[-1]}")
-    # Maksimumi 20 vektorë: marrim 20 pikat e para nga fundi (gjerësi më të vogla)
-    pts = pts[:1] + pts[-19:]
+    print("  pikat (t, gjerësia):", pts)
     with open(f"solution_{name}.json", "w") as f:
         json.dump([{"decisionVector": [perm + [t] for t, _ in pts], "problem": name,
                     "challenge": "spoc-3-torso-decompositions"}], f)
 
 
 if __name__ == "__main__":
-    run(sys.argv[1] if len(sys.argv) > 1 else "easy")
+    run(sys.argv[1] if len(sys.argv) > 1 else "easy",
+        float(sys.argv[2]) if len(sys.argv) > 2 else 60)

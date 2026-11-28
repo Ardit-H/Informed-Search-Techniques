@@ -42,3 +42,7 @@ në grafin e mbushur (fill-in). Cilësia e një permutacioni: `HV = sum_t (501 -
 gjerësia e torsos që fillon në `t`.
 
 **v1 (baseline):** eliminim lakmitar min-degree. HV: easy 652927 (gjerësia 20), medium 342939 (gjerësia 285).
+
+**v2:** Simulated Annealing mbi gjithë permutacionin (swap i dy vertekseve afër njëri-tjetrit), me zgjidhje
+fillestare min-degree. Rezultat: easy 652927 -> 652931, medium nuk përmirësohet (vetëm ~45 iteracione në 60 s,
+sepse çdo vlerësim me `set` është i ngadaltë). Përfundim: duhet vlerësim shumë më i shpejtë.
