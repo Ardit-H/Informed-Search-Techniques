@@ -9,6 +9,7 @@ Instalimi: `pip install -r requirements.txt`
 | 1. Blocked N-Queens (A*, 3 heuristika) | `task1_blocked_queens/blocked_queens.py` | `python task1_blocked_queens/blocked_queens.py` |
 | 2. SAT - uljet e mysafirëve | `task2_sat/seating_sat.py` | `python task2_sat/seating_sat.py` |
 | 3. Killer Sudoku (CSP, CP-SAT) | `task3_killer_sudoku/killer_sudoku.py` | `python task3_killer_sudoku/killer_sudoku.py` |
+| 4. Torso Decompositions (metaheuristikë) | `task4_torso/torso_sa.py` | `cd task4_torso && python torso_sa.py easy` |
 
 ## 1. Blocked N-Queens
 Vendosen N mbretëresha në tabelën NxN ashtu që asnjëra të mos sulmojë tjetrën (rresht, kolonë, diagonale)
@@ -33,3 +34,11 @@ Instanca (gjinitë, çiftet e ndaluara dhe të detyruara) gjenerohet me seed fik
 ## 3. Killer Sudoku
 CP-SAT: `AllDifferent` për rreshta/kolona/blloqe/kafaze + shuma e kafazit. Puzzle (31 kafaze) është gjeneruar
 nga ne nga një grid i zgjidhur dhe ka zgjidhje unike (kontrollohet duke kërkuar 2 zgjidhje).
+
+## 4. Torso Decompositions
+Të dhënat nga [esa/SpOC3](https://github.com/esa/SpOC3) (`task4_torso/data`). Vektori i vendimit është një
+permutacion i vertekseve plus pragu `t`; torso = `n-t` vertekset e fundit, gjerësia = outdegree maksimal
+në grafin e mbushur (fill-in). Cilësia e një permutacioni: `HV = sum_t (501 - w(t))`, ku `w(t)` është
+gjerësia e torsos që fillon në `t`.
+
+**v1 (baseline):** eliminim lakmitar min-degree. HV: easy 652927 (gjerësia 20), medium 342939 (gjerësia 285).
