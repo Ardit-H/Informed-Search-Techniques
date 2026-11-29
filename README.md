@@ -11,6 +11,16 @@ Instalimi: `pip install -r requirements.txt`
 | 3. Killer Sudoku (CSP, CP-SAT) | `task3_killer_sudoku/killer_sudoku.py` | `python task3_killer_sudoku/killer_sudoku.py` |
 | 4. Torso Decompositions (metaheuristikë) | `task4_torso/torso_sa.py` | `cd task4_torso && python torso_sa.py easy` |
 
+Çdo detyrë ka një `README.md` në dosjen e vet me: modelimin e problemit, reprezentimin (variabla, domain),
+funksionin objektiv dhe llogaritjen e landscape (`landscape.py` në secilën dosje).
+
+| Detyra | Dokumentacioni i detajuar |
+|---|---|
+| 1 | [task1_blocked_queens/README.md](task1_blocked_queens/README.md) |
+| 2 | [task2_sat/README.md](task2_sat/README.md) |
+| 3 | [task3_killer_sudoku/README.md](task3_killer_sudoku/README.md) |
+| 4 | [task4_torso/README.md](task4_torso/README.md) |
+
 ## 1. Blocked N-Queens
 Vendosen N mbretëresha në tabelën NxN ashtu që asnjëra të mos sulmojë tjetrën (rresht, kolonë, diagonale)
 dhe asnjë mbretëreshë të mos qëndrojë në katror të bllokuar. Katrorët e bllokuar vetëm ndalojnë vendosjen,
@@ -51,3 +61,20 @@ sepse çdo vlerësim me `set` është i ngadaltë). Përfundim: duhet vlerësim 
 dhe rinisje të rastësishme të min-degree (zhurmë në tie-break), mbahet më e mira. Shtohet `hard.gr`.
 HV: easy 652927, medium 363144 (+6%), hard 129602. Eksperimentuam edhe me min-fill: përmirësim i vogël
 (medium 350758) dhe shumë i ngadaltë (~36 s), ndaj e refuzuam.
+
+**v4 (final):** pjesa e dendur ("bërthama", vertekset e fundit) ku ndodh gjerësia maksimale optimizohet me
+Simulated Annealing (swap/insertion) mbi rendin e saj, ndërsa prefiksi mbahet fiks; vlerësimi është i shpejtë
+falë bitset-eve. Nga permutacioni më i mirë zgjidhen 20 pika jo-të-dominuara (t, gjerësi) që maksimizojnë
+sipërfaqen e dominuar me pikë reference zyrtare `(n, n)`. Dalja: `solution_<graf>.json` me 20 vektorë vendimi.
+
+Ekzekutimi: `cd task4_torso && python torso_sa.py <easy|medium|hard> <sekonda>`
+
+| Graf | HV min-degree (v1) | HV pas v4 (1 permutacion) |
+|---|---|---|
+| easy | 652927 | 653398 |
+| medium | 342939 | 363149 |
+| hard | 129602 | 134012 |
+
+**Verifikimi:** `cd task4_torso && python verify_torso.py <easy|medium|hard|selftest>` përdor logjikën e UDP
+zyrtar të SpOC-3 (fitness + `combine_scores = -hypervolume`, referencë `(n, n)`); përdor `pygmo` nëse është i
+instaluar. Score-et (verifikuar me pygmo 2.20): easy -1,814,989 · medium -1,617,655 · hard -4,797,444.
