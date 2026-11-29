@@ -1,6 +1,6 @@
 # Detyra 4: Torso Decompositions (metaheuristikë)
 
-Skedarët: `torso_sa.py` (algoritmi), `verify_torso.py` (verifikim me logjikën zyrtare të UDP), `landscape.py`
+Skedarët: `torso_sa.py` (algoritmi), `official/` dhe `official_check.py` (kodi zyrtar i vlerësimit të ESA dhe ekzekutimi i tij), `landscape.py`
 (analiza e landscape), `data/` (grafet easy, medium, hard nga [esa/SpOC3](https://github.com/esa/SpOC3)).
 
 ## 1. Modelimi i problemit
@@ -27,7 +27,10 @@ Për një permutacion me gjerësi `w(t) = max(outdeg[t..n-1])`, pikat `(w(t), t)
 `HV = sum_t (n - w(t))`; ky është objektivi skalar që maksimizon algoritmi (me referencë 501 brenda SA, ekuivalent
 sa i përket renditjes së permutacioneve). Nga permutacioni më i mirë zgjidhen 20 pika jo-të-dominuara.
 
-Rezultatet (verifikuar me pygmo, `verify_torso.py`): easy `-1,814,989`, medium `-1,617,655`, hard `-4,797,444`.
+Rezultatet (score zyrtar, `-HV`): easy `-1,814,989`, medium `-1,617,655`, hard `-4,797,444`. Janë llogaritur duke
+ekzekutuar pa ndryshime kodin zyrtar të vlerësimit të ESA, i vendosur te `official/` (shih `official/README.md`):
+`python official_check.py <easy|medium|hard>` (kërkon torch, loguru, matplotlib dhe pygmo).
+Skedarët `solution_*.json` janë në formatin e dorëzimit të ESA (`problem`: `small-graph`, `medium-graph`, `large-graph`).
 
 ## 4. Landscape
 Ekzekutimi: `python landscape.py easy 300` dhe `python landscape.py medium 60`.

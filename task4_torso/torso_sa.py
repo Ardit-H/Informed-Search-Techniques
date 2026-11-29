@@ -27,6 +27,8 @@ import time
 
 REF_W = 501
 CORE_SIZE = {"easy": 150, "medium": 400, "hard": 550}
+# id-të e problemeve në formatin e dorëzimit të ESA (spoc-3-torso-decompositions)
+PROBLEM_ID = {"easy": "small-graph", "medium": "medium-graph", "hard": "large-graph"}
 
 
 def load_graph(path):
@@ -183,7 +185,7 @@ def run(name, seconds):
     print("  HV final (1 permutacion):", hypervolume_of(out))
     print("  pikat (t, gjerësia):", pts)
     with open(f"solution_{name}.json", "w") as f:
-        json.dump([{"decisionVector": [order + [t] for t, _ in pts], "problem": name,
+        json.dump([{"decisionVector": [order + [t] for t, _ in pts], "problem": PROBLEM_ID[name],
                     "challenge": "spoc-3-torso-decompositions"}], f)
 
 

@@ -2,3 +2,4 @@ __pycache__/
 *.pyc
 .idea/
 *.cnf
+task4_torso/official/data/
