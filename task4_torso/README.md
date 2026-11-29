@@ -30,6 +30,8 @@ sa i përket renditjes së permutacioneve). Nga permutacioni më i mirë zgjidhe
 Rezultatet (score zyrtar, `-HV`): easy `-1,814,989`, medium `-1,617,655`, hard `-4,797,444`. Janë llogaritur duke
 ekzekutuar pa ndryshime kodin zyrtar të vlerësimit të ESA, i vendosur te `official/` (shih `official/README.md`):
 `python official_check.py <easy|medium|hard>` (kërkon torch, loguru, matplotlib dhe pygmo).
+`pygmo` nuk instalohet me `pip` në Windows; mjedisi krijohet me conda/micromamba:
+`conda create -n torso -c conda-forge python=3.11 pygmo pytorch-cpu loguru matplotlib-base numpy`
 Skedarët `solution_*.json` janë në formatin e dorëzimit të ESA (`problem`: `small-graph`, `medium-graph`, `large-graph`).
 
 ## 4. Landscape

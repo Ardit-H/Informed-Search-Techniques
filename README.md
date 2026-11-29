@@ -75,4 +75,4 @@ Ekzekutimi: `cd task4_torso && python torso_sa.py <easy|medium|hard> <sekonda>`
 | medium | 342939 | 363149 |
 | hard | 129602 | 134012 |
 
-**Verifikimi:** zgjidhjet vlerësohen me kodin zyrtar të ESA (`task4_torso/official/`, i pandryshuar): `cd task4_torso && python official_check.py <easy|medium|hard>` (kërkon torch, pygmo, loguru dhe matplotlib). Score-et zyrtare: easy -1,814,989 · medium -1,617,655 · hard -4,797,444.
+**Verifikimi:** zgjidhjet vlerësohen me kodin zyrtar të ESA (`task4_torso/official/`, i pandryshuar): `cd task4_torso && python official_check.py <easy|medium|hard>` (kërkon torch, pygmo, loguru dhe matplotlib; shih `task4_torso/README.md` për instalimin me conda). Score-et zyrtare: easy -1,814,989 · medium -1,617,655 · hard -4,797,444.
