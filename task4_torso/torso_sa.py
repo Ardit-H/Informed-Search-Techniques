@@ -1,19 +1,32 @@
-"""Torso Decompositions (SpOC-3) - v3: bitset + rinisje të rastësishme të min-degree.
+"""Torso Decompositions (SpOC-3) - metaheuristikë: Randomized Greedy + Simulated Annealing.
 
-Ndryshimet nga v2: grafi mbahet si bitset (int i Python-it për çdo vertex), kështu eliminimi është
-shumë më i shpejtë (hard.gr: ~11 s -> ~0.6 s për një vlerësim), dhe në vend të SA mbi gjithë
-permutacionin përdorim shumë rinisje të min-degree me zhurmë të rastësishme në tie-break;
-mbahet permutacioni me HV më të madh.
+Vektori i vendimit: permutacion p[0..n-1] + pragu t. Torso = n-t vertekset e fundit.
+Gjerësia e torsos = outdegree maksimal i vertekseve të torsos në grafin e mbushur
+(fill-in nga eliminimi sipas përshkrimit të problemit).
 
-Cilësia e permutacionit = hypervolume me pikë reference (n, 501):  HV = sum_t (501 - w(t)).
+Dy objektiva: minimizo t (torso sa më i madh) dhe minimizo gjerësinë.
+
+Qasja:
+  1. Për një permutacion, gjerësia për prag t është w(t) = max(outdeg[t..n-1]).
+     Cilësia e permutacionit = hypervolume me pikë reference (n, 501):
+         HV = sum_t (501 - w(t))      (maksimizohet)
+  2. Zgjidhja fillestare: eliminim 'min-degree' (me tie-break/zhurmë të rastësishme,
+     disa rinisje - zgjidhet më e mira).
+  3. Simulated Annealing mbi renditjen e 'bërthamës' (CORE_SIZE vertekset e fundit,
+     pjesa e dendur ku ndodh gjerësia maksimale). Move: swap ose insertion.
+  4. Nga permutacioni më i mirë zgjedhim 20 pika jo-të-dominuara (t, w(t)).
+
+Grafi mbahet si bitset (int i Python-it për çdo vertex) që eliminimi të jetë i shpejtë.
 Përdorimi:  python torso_sa.py <easy|medium|hard> [sekonda]
 """
 import json
+import math
 import random
 import sys
 import time
 
 REF_W = 501
+CORE_SIZE = {"easy": 150, "medium": 400, "hard": 550}
 
 
 def load_graph(path):
@@ -87,14 +100,57 @@ def greedy_order(g0, rnd, noise):
     return order
 
 
+def anneal_core(g0, order, core, seconds, rnd):
+    """SA mbi renditjen e `core` vertekseve të fundit. Prefiksi mbahet fiks."""
+    n = len(order)
+    p = n - core
+    g = list(g0)
+    prefix_out = [eliminate_vertex(g, v) for v in order[:p]]   # g tani = grafi i bërthamës
+    prefix_max_suffix = widths(prefix_out)
+
+    def total(tail):
+        out_t = outdegrees(g, tail)
+        return hypervolume_of(prefix_out + out_t)
+
+    tail = order[p:]
+    cur = total(tail)
+    best, best_tail = cur, tail[:]
+    print(f"  fillimi HV={cur}", flush=True)
+    start = time.time()
+    T0, it = max(5.0, cur * 1e-4), 0
+    while True:
+        frac = (time.time() - start) / seconds
+        if frac >= 1:
+            break
+        T = T0 * (1 - frac) + 0.01
+        i, j = rnd.randrange(core), rnd.randrange(core)
+        if i == j:
+            continue
+        old = tail[:]
+        if rnd.random() < 0.5:
+            tail[i], tail[j] = tail[j], tail[i]            # swap
+        else:
+            tail.insert(j, tail.pop(i))                    # insertion
+        new = total(tail)
+        if new >= cur or rnd.random() < math.exp((new - cur) / T):
+            cur = new
+            if cur > best:
+                best, best_tail = cur, tail[:]
+        else:
+            tail = old
+        it += 1
+    print(f"  SA: {it} iteracione, HV={best}", flush=True)
+    return order[:p] + best_tail
+
+
 def pareto_points(out, k=20):
-    """k pika jo-të-dominuara (t, w[t]) që maksimizojnë sipërfaqen e dominuar."""
+    """k pika jo-të-dominuara (t, w[t]) që maksimizojnë sipërfaqen e dominuar (pika reference zyrtare = (n, n))."""
     n = len(out)
     w = widths(out)
     pts = [(t, w[t]) for t in range(n) if t == 0 or w[t] < w[t - 1]]
 
     def area(ps):
-        return sum((nxt[0] - t) * (REF_W - min(x, REF_W))
+        return sum((nxt[0] - t) * (n - x)
                    for (t, x), nxt in zip(ps, ps[1:] + [(n, 0)]))
 
     while len(pts) > k:                    # hiq pikën që e ul më pak sipërfaqen
@@ -107,10 +163,11 @@ def run(name, seconds):
     n, g = load_graph(f"data/{name}.gr")
     rnd = random.Random(0)
     print(f"{name}: n={n}")
+    # 1. rinisje të rastësishme të min-degree (20% e kohës)
     best_order, best_hv = None, -1
     t0 = time.time()
     r = 0
-    while r == 0 or time.time() - t0 < seconds:
+    while r == 0 or time.time() - t0 < 0.2 * seconds:
         order = greedy_order(g, rnd, noise=0 if r == 0 else 1.0)
         hv = hypervolume_of(outdegrees(g, order))
         if r == 0:
@@ -118,11 +175,15 @@ def run(name, seconds):
         if hv > best_hv:
             best_order, best_hv = order, hv
         r += 1
-    print(f"  {r} rinisje, HV më i mirë={best_hv}")
-    pts = pareto_points(outdegrees(g, best_order))
+    print(f"  {r} rinisje, HV më i mirë={best_hv}", flush=True)
+    # 2. Simulated Annealing mbi bërthamën
+    order = anneal_core(g, best_order, CORE_SIZE[name], 0.8 * seconds, rnd)
+    out = outdegrees(g, order)
+    pts = pareto_points(out)
+    print("  HV final (1 permutacion):", hypervolume_of(out))
     print("  pikat (t, gjerësia):", pts)
     with open(f"solution_{name}.json", "w") as f:
-        json.dump([{"decisionVector": [best_order + [t] for t, _ in pts], "problem": name,
+        json.dump([{"decisionVector": [order + [t] for t, _ in pts], "problem": name,
                     "challenge": "spoc-3-torso-decompositions"}], f)
 
 
