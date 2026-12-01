@@ -86,7 +86,7 @@ def main():
     tables = {t: [g for g in range(N_GUESTS) if x(g, t) in model] for t in range(N_TABLES)}
     for t, gs in tables.items():
         m = sum(gender[g] == "M" for g in gs)
-        print(f"Tavolina {t + 1:2d}: M={m} F={len(gs) - m} -> " + " ".join(f"M{g + 1}" for g in gs))
+        print(f"Tavolina {t + 1:2d}: M={m} F={len(gs) - m} -> " + " ".join(f"{g + 1}{gender[g]}" for g in gs))
     # verifikim
     where = {g: t for t, gs in tables.items() for g in gs}
     assert len(where) == N_GUESTS
