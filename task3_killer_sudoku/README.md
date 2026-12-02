@@ -29,7 +29,8 @@ Ekzekutimi: `python landscape.py`. Fqinjësia: ndërrimi i dy qelizave në të n
 
 | Madhësia | Vlera |
 |---|---|
-| Hapësira e kërkimit | `(9!)^9 ≈ 10^50.0` (rreshta si permutacione); `9^81 ≈ 10^77.3` pa kufizime |
+| Hapësira naive | `9^81 ≈ 1.97·10^77` (81 qeliza, pa kufizime) |
+| Me rreshtat si permutacione | `(9!)^9 ≈ 1.1·10^50` (përfaqësimi i kërkimit lokal) |
 | Zgjidhje | 1 (CP-SAT, kërkuam deri në 2) |
 | `f` e gjendjeve të rastësishme (20 000) | mesatare 195.5, min 122, max 270 |
 | Random walk: `ρ(1)` / gjatësia e korrelacionit | 0.958 / 23.2 |
